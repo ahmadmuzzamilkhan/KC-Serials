@@ -1,4 +1,4 @@
-K&C Serials — Starter Prototype v7
+K&C Serials — Starter Prototype v8
 
 Files:
 - index.html: homepage
@@ -9,6 +9,10 @@ Files:
 
 What's included in this v7:
 - Modern Blue & White responsive layout
+- Removed all sample/demo dramas and stock poster images; new installs start empty
+- Existing v7 sample records are filtered out automatically
+- Hero background randomly layers up to 3 posters added through the admin form, angled with a soft blur/transparency, and rotates every 9 seconds
+- Hero background stays clear until real drama posters are added
 - Trending section with 5 manually selected items
 - On small screens, Trending initially shows 4 posters (2x2); See More reveals the 5th poster and changes to See Less
 - Poster labels show Country (Korean/Chinese) and the admin-entered episode label (e.g. "5 Episodes" or "Complete")
