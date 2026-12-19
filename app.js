@@ -25,33 +25,15 @@ function bindCards(){
 function renderAdCode(target,code){
   target.replaceChildren();
   if(!code)return;
-  const parsed=new DOMParser().parseFromString(code,'text/html');
-  const appendNode=node=>{
-    if(node.nodeType===Node.ELEMENT_NODE && node.tagName==='SCRIPT'){
-      const s=document.createElement('script');
-      for(const a of node.attributes)s.setAttribute(a.name,a.value);
-      s.text=node.textContent||'';
-      target.appendChild(s);
-      return;
-    }
-    if(node.nodeType===Node.ELEMENT_NODE){
-      const clone=node.cloneNode(false);
-      target.appendChild(clone);
-      Array.from(node.childNodes).forEach(child=>appendTo(clone,child));
-    }else target.appendChild(document.importNode(node,true));
-  };
-  const appendTo=(parent,node)=>{
-    if(node.nodeType===Node.ELEMENT_NODE && node.tagName==='SCRIPT'){
-      const s=document.createElement('script');
-      for(const a of node.attributes)s.setAttribute(a.name,a.value);
-      s.text=node.textContent||'';
-      parent.appendChild(s);
-    }else if(node.nodeType===Node.ELEMENT_NODE){
-      const clone=node.cloneNode(false);parent.appendChild(clone);
-      Array.from(node.childNodes).forEach(child=>appendTo(clone,child));
-    }else parent.appendChild(document.importNode(node,true));
-  };
-  Array.from(parsed.body.childNodes).forEach(appendNode);
+  const template=document.createElement('template');
+  template.innerHTML=code;
+  target.appendChild(template.content);
+  target.querySelectorAll('script').forEach(oldScript=>{
+    const script=document.createElement('script');
+    for(const attr of oldScript.attributes)script.setAttribute(attr.name,attr.value);
+    script.textContent=oldScript.textContent||'';
+    oldScript.replaceWith(script);
+  });
 }
 async function loadAd(placement,slotId,contentId){
   const {data,error}=await db.from('ad_banners').select('ad_code').eq('placement',placement).eq('is_enabled',true).maybeSingle();
