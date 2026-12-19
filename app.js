@@ -148,7 +148,7 @@ async function initAdmin(){
     if(file){
       const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
       const path=(id||crypto.randomUUID())+'/'+Date.now()+'.'+ext;
-      const {error:upErr}=await db.storage.from('drama-posters').upload(path,file,{upsert:true,contentType:file.type||'image/jpeg'});
+      const {error:upErr}=await db.storage.from('drama-posters').upload(path,file,{contentType:file.type||'image/jpeg'});
       if(upErr){message('dramaMessage','Poster upload failed: '+upErr.message);return}
       poster=db.storage.from('drama-posters').getPublicUrl(path).data.publicUrl;
     }
