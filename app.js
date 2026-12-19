@@ -123,10 +123,10 @@ async function initDetail(){
     e.preventDefault();
     const name=$('reviewName').value.trim(),text=$('reviewText').value.trim();
     const btn=e.submitter;btn.disabled=true;btn.textContent='Submitting...';
-    const {error:e2}=await db.from('reviews').insert({drama_id:id,reviewer_name:name,review_text:text,rating,status:'pending'});
+    const {error:e2}=await db.from('reviews').insert({drama_id:id,reviewer_name:name,review_text:text,rating,status:'approved'});
     btn.disabled=false;btn.textContent='Submit Review';
     if(e2){alert('Review submit nahi ho saka: '+e2.message);return}
-    e.target.reset();rating=10;draw();alert('Shukriya! Your review will appear after admin approval.');
+    e.target.reset();rating=10;draw();await renderReviews();alert('Shukriya! Your review is now published.');
   };
   $('year').textContent=new Date().getFullYear();
 }
@@ -214,9 +214,8 @@ async function initAdmin(){
   async function renderReviewAdmin(){
     const {data,error}=await db.from('reviews').select('id,drama_id,reviewer_name,review_text,rating,status,created_at,dramas(name)').order('created_at',{ascending:false}).limit(100);
     if(error){$('reviewAdminList').textContent=error.message;return}
-    $('reviewAdminList').innerHTML=(data||[]).map(r=>'<div class="review-admin-row"><b>'+esc(r.reviewer_name)+'</b> · '+('★'.repeat(r.rating))+' <span class="status">'+esc(r.status)+'</span><small class="muted"> — '+esc(r.dramas&&r.dramas.name||'Drama')+'</small><p>'+esc(r.review_text)+'</p>'+(r.status==='pending'?'<div class="review-admin-actions"><button class="primary" data-approve="'+r.id+'">Approve</button><button class="secondary" data-reject="'+r.id+'">Reject</button></div>':'')+'</div>').join('')||'<p class="muted">No reviews yet.</p>';
-    document.querySelectorAll('[data-approve]').forEach(b=>b.onclick=async()=>{const {error:e}=await db.from('reviews').update({status:'approved'}).eq('id',b.dataset.approve);if(e)alert(e.message);else await renderReviewAdmin()});
-    document.querySelectorAll('[data-reject]').forEach(b=>b.onclick=async()=>{const {error:e}=await db.from('reviews').update({status:'rejected'}).eq('id',b.dataset.reject);if(e)alert(e.message);else await renderReviewAdmin()});
+    $('reviewAdminList').innerHTML=(data||[]).map(r=>'<div class="review-admin-row"><b>'+esc(r.reviewer_name)+'</b> · '+('★'.repeat(r.rating))+' <span class="status">'+esc(r.status)+'</span><small class="muted"> — '+esc(r.dramas&&r.dramas.name||'Drama')+'</small><p>'+esc(r.review_text)+'</p><div class="review-admin-actions"><button class="secondary" data-review-delete="'+r.id+'">Delete review</button></div></div>').join('')||'<p class="muted">No reviews yet.</p>';
+    document.querySelectorAll('[data-review-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('Permanently delete this review?'))return;const {error:e}=await db.from('reviews').delete().eq('id',b.dataset.reviewDelete);if(e)alert('Could not delete review: '+e.message);else await renderReviewAdmin()});
   }
 }
 initHome();
